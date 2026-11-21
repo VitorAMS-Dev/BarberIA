@@ -1,25 +1,377 @@
 # BarberIA
 
-Plataforma SaaS multi-tenant de gestão e atendimento inteligente para barbearias, salões e negócios com agendamento.
+**BarberIA** é uma plataforma SaaS destinada à gestão de barbearias, salões e outros estabelecimentos que trabalham com agendamentos. O projeto foi concebido para atender vários estabelecimentos em uma única aplicação, mantendo os dados de cada estabelecimento separados por meio de uma arquitetura multi-tenant.
 
-## Fase 2 - Banco de dados
+O repositório está sendo construído em fases. Nesta versão, a estrutura principal do frontend foi preparada e o backend já possui a configuração de banco de dados, os modelos SQLAlchemy, os schemas Pydantic, o Alembic e os primeiros testes de persistência e integridade.
 
-### Arquitetura
+## Índice
 
-O backend usa Python, FastAPI, SQLAlchemy 2.0 e Alembic sobre PostgreSQL. As entidades são:
+- [Visão geral](#visão-geral)
+- [Status atual do projeto](#status-atual-do-projeto)
+- [Funcionalidades planejadas](#funcionalidades-planejadas)
+- [Arquitetura](#arquitetura)
+- [Tecnologias](#tecnologias)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Modelo de dados](#modelo-de-dados)
+- [Isolamento multi-tenant](#isolamento-multi-tenant)
+- [Pré-requisitos](#pré-requisitos)
+- [Instalação](#instalação)
+- [Configuração das variáveis de ambiente](#configuração-das-variáveis-de-ambiente)
+- [Executando o PostgreSQL](#executando-o-postgresql)
+- [Executando o backend](#executando-o-backend)
+- [Migrations com Alembic](#migrations-com-alembic)
+- [Executando os testes](#executando-os-testes)
+- [Verificando o banco](#verificando-o-banco)
+- [Documentação técnica](#documentação-técnica)
+- [Próximos passos](#próximos-passos)
+- [Licença](#licença)
 
-- `Tenant`: estabelecimento
-- `User`: usuário administrativo
-- `Customer`: cliente
-- `Professional`: profissional
-- `Service`: serviço
-- `Appointment`: agendamento
-- `BusinessHour`: horário de funcionamento
-- `BlockedTime`: intervalo bloqueado
+## Visão geral
 
-Todas as entidades operacionais possuem `tenant_id`. Os índices e constraints compostos impedem que um agendamento use cliente, profissional ou serviço de outro tenant. Consultas da aplicação devem receber o tenant autenticado e sempre filtrarem `tenant_id`; o frontend não deve ser considerado uma fonte confiável desse identificador.
+O objetivo do BarberIA é centralizar a operação de estabelecimentos em uma única plataforma, incluindo:
 
-### Executar o PostgreSQL
+- cadastro de estabelecimentos e usuários;
+- administração de clientes;
+- cadastro de profissionais e serviços;
+- controle de horários de funcionamento;
+- bloqueio de períodos indisponíveis;
+- criação e acompanhamento de agendamentos;
+- preparação para atendimento assistido por inteligência artificial e integrações de WhatsApp.
+
+A aplicação segue o conceito SaaS: um único software atende diversos estabelecimentos, mas os registros de cada estabelecimento são tratados como pertencentes a um tenant específico.
+
+## Status atual do projeto
+
+| Área | Situação |
+|---|---|
+| Estrutura do repositório | Implementada |
+| Backend FastAPI | Estrutura preparada |
+| Frontend web | Estrutura preparada |
+| Configuração do PostgreSQL | Implementada |
+| SQLAlchemy 2.0 | Implementado |
+| Alembic | Configurado |
+| Migration inicial | Criada |
+| Schemas Pydantic | Implementados para os modelos principais |
+| Testes de banco | Criados |
+| Autenticação JWT | Ainda não implementada |
+| CRUD completo | Ainda não implementado |
+| Integração com WhatsApp | Estrutura preparada |
+| Integração com IA | Estrutura preparada |
+| Integração com n8n | Estrutura preparada |
+
+> Esta fase representa a base de dados da aplicação. Os recursos listados como pendentes devem ser implementados nas próximas etapas.
+
+## Funcionalidades planejadas
+
+### Gestão do estabelecimento
+
+- cadastro e ativação de tenants;
+- dados comerciais do estabelecimento;
+- identificação única por slug;
+- controle de usuários administrativos.
+
+### Gestão de pessoas
+
+- cadastro de clientes;
+- telefone armazenado em formato normalizado;
+- registro opcional de data de nascimento e observações;
+- cadastro de profissionais;
+- status ativo ou inativo para profissionais.
+
+### Serviços
+
+- nome e descrição;
+- preço monetário utilizando `Decimal`;
+- duração em minutos;
+- status ativo ou inativo.
+
+### Agenda
+
+- agendamento por cliente, profissional e serviço;
+- data e hora de início;
+- data e hora de término;
+- observações;
+- status `scheduled`, `confirmed`, `completed`, `cancelled` ou `no_show`;
+- horários de funcionamento por dia da semana;
+- bloqueios gerais ou específicos de profissionais.
+
+### Evoluções futuras
+
+- autenticação e autorização;
+- controle de permissões por perfil;
+- CRUD completo exposto por API;
+- interface administrativa;
+- confirmações automáticas;
+- integração com WhatsApp;
+- atendimento assistido por inteligência artificial;
+- automações por n8n;
+- relatórios e dashboards.
+
+## Arquitetura
+
+O projeto é dividido em duas áreas principais:
+
+```text
+BarberIA/
+├── backend/        API, regras de domínio e banco de dados
+├── frontend/       Interface web
+├── infrastructure/ Configuração de serviços auxiliares
+├── docs/           Documentação técnica
+└── docker-compose.yml
+```
+
+A comunicação prevista é:
+
+```text
+Frontend
+   │
+   ▼
+FastAPI
+   │
+   ├── Schemas Pydantic
+   ├── Serviços
+   ├── Repositórios
+   ▼
+SQLAlchemy 2.0
+   │
+   ▼
+PostgreSQL
+```
+
+## Tecnologias
+
+### Backend
+
+- Python 3
+- FastAPI
+- SQLAlchemy 2.0
+- Pydantic 2
+- Alembic
+- PostgreSQL
+- psycopg
+- pytest
+
+### Frontend
+
+- Estrutura preparada para uma aplicação web
+- Diretórios separados para componentes, páginas, contextos, hooks, layouts, serviços e tipos
+
+Ainda não há um manifesto npm configurado no diretório `frontend`, portanto o frontend não possui uma etapa de instalação ou execução definida nesta fase.
+
+### Infraestrutura
+
+- Docker
+- Docker Compose
+- PostgreSQL 16
+- Diretórios reservados para n8n e PostgreSQL
+
+## Estrutura do repositório
+
+```text
+backend/
+├── app/
+│   ├── api/v1/endpoints/       Pontos de entrada da API
+│   ├── core/config.py          Configurações por variável de ambiente
+│   ├── database/               Engine, base, sessão e dependency
+│   ├── integrations/           Integrações futuras
+│   ├── models/                 Modelos SQLAlchemy
+│   ├── repositories/           Repositórios de dados
+│   ├── schemas/                Validação de entrada e saída
+│   └── services/               Regras de negócio
+├── migrations/
+│   ├── env.py
+│   ├── script.py.mako
+│   └── versions/               Migrations versionadas
+├── tests/                      Testes automatizados
+├── alembic.ini
+└── requirements.txt
+
+frontend/
+├── public/
+└── src/
+    ├── components/
+    ├── contexts/
+    ├── hooks/
+    ├── layouts/
+    ├── pages/
+    ├── services/
+    └── types/
+
+infrastructure/
+├── n8n/
+└── postgres/
+```
+
+## Modelo de dados
+
+### Tenant
+
+Representa uma empresa ou estabelecimento.
+
+- UUID como identificador;
+- nome;
+- slug único;
+- email comercial;
+- telefone;
+- status ativo;
+- timestamps de criação e atualização.
+
+### User
+
+Representa uma pessoa que acessa o painel administrativo.
+
+- pertence a um tenant;
+- nome;
+- email;
+- hash da senha;
+- perfil;
+- status ativo;
+- timestamps.
+
+O email é único por tenant. O mesmo email pode existir em estabelecimentos diferentes.
+
+### Customer
+
+Representa um cliente do estabelecimento.
+
+- pertence a um tenant;
+- nome;
+- telefone normalizado;
+- email opcional;
+- data de nascimento opcional;
+- observações;
+- timestamps.
+
+### Professional
+
+Representa um profissional que realiza os atendimentos.
+
+- pertence a um tenant;
+- nome;
+- email opcional;
+- telefone;
+- descrição;
+- status ativo;
+- timestamps.
+
+### Service
+
+Representa um serviço oferecido.
+
+- pertence a um tenant;
+- nome;
+- descrição;
+- preço com `Numeric(10, 2)`;
+- duração em minutos;
+- status ativo;
+- timestamps.
+
+O preço é armazenado como `Decimal`, nunca como ponto flutuante.
+
+### Appointment
+
+Representa uma reserva de atendimento.
+
+- pertence a um tenant;
+- relaciona cliente, profissional e serviço;
+- início e fim;
+- status;
+- observações;
+- timestamps.
+
+As FKs compostas impedem que um agendamento combine registros pertencentes a tenants diferentes.
+
+### BusinessHour
+
+Representa os horários disponíveis de um estabelecimento ou profissional.
+
+- pertence a um tenant;
+- profissional opcional;
+- dia da semana;
+- hora inicial;
+- hora final;
+- status ativo.
+
+### BlockedTime
+
+Representa um período indisponível.
+
+- pertence a um tenant;
+- profissional;
+- início e fim;
+- motivo;
+- timestamps.
+
+## Isolamento multi-tenant
+
+O isolamento não depende exclusivamente do frontend. Ele é tratado em três níveis:
+
+1. **Organização da aplicação:** todas as entidades operacionais possuem `tenant_id`.
+2. **SQLAlchemy:** os relacionamentos e consultas devem receber e filtrar pelo tenant autenticado.
+3. **Banco de dados:** índices e constraints compostas validam a integridade entre tenants.
+
+O backend deverá seguir esta regra em todas as operações futuras:
+
+```python
+# Exemplo conceitual
+db.query(Customer).filter(
+    Customer.tenant_id == tenant_autenticado.id
+)
+```
+
+O `tenant_id` enviado pelo frontend não deve ser considerado uma fonte confiável de identidade. O identificador efetivo deverá ser obtido do contexto autenticado.
+
+A arquitetura deixa preparada a futura implementação de Row Level Security no PostgreSQL.
+
+## Pré-requisitos
+
+- Windows, Linux ou macOS
+- Python 3.10 ou superior
+- Docker e Docker Compose
+- Git
+
+## Instalação
+
+Clone o projeto e entre na pasta principal:
+
+```powershell
+git clone https://github.com/VitorAMS-Dev/BarberIA.git
+cd BarberIA
+```
+
+Crie o ambiente virtual do backend:
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+## Configuração das variáveis de ambiente
+
+Copie o arquivo de exemplo e ajuste a URL quando necessário:
+
+```powershell
+copy .env.example .env
+```
+
+Conteúdo disponível em [backend/.env.example](backend/.env.example):
+
+```env
+DATABASE_URL=postgresql+psycopg://barberia:barberia@localhost:5432/barberia
+```
+
+Dentro do Docker Compose, o backend deve usar o nome do serviço PostgreSQL como host:
+
+```env
+DATABASE_URL=postgresql+psycopg://barberia:barberia@postgres:5432/barberia
+```
+
+As credenciais não devem ser commitadas no repositório. O arquivo `.env` já está protegido pelo `.gitignore`.
+
+## Executando o PostgreSQL
 
 Na raiz do projeto:
 
@@ -27,41 +379,150 @@ Na raiz do projeto:
 docker compose up -d postgres
 ```
 
-Para uso local fora do Docker, copie `backend/.env.example` para `backend/.env` e mantenha `localhost` no host. Dentro de outro container Docker, use `postgres` como host:
+Verifique o status:
 
-```env
-DATABASE_URL=postgresql+psycopg://barberia:barberia@postgres:5432/barberia
+```powershell
+docker compose ps
 ```
 
-### Instalar e migrar
+O Compose cria automaticamente:
+
+- banco `barberia`;
+- usuário `barberia`;
+- senha `barberia`;
+- porta local `5432`;
+- volume persistente `pgdata`.
+
+Essas credenciais são adequadas ao ambiente local. Em produção, devem ser substituídas por variáveis seguras gerenciadas pela infraestrutura.
+
+## Executando o backend
+
+Na fase atual não existe uma aplicação FastAPI iniciável, pois os endpoints ainda não foram implementados. Depois da criação da aplicação, o comando esperado será:
 
 ```powershell
 cd backend
-python -m venv .venv
 .venv\Scripts\activate
-python -m pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+A documentação interativa será disponibilizada em:
+
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Migrations com Alembic
+
+Sempre execute os comandos da pasta `backend`.
+
+Aplicar todas as migrations:
+
+```powershell
+cd backend
 alembic upgrade head
 ```
 
-Gerar uma nova migration após alterar modelos:
+Criar uma migration a partir das alterações nos modelos:
 
 ```powershell
 alembic revision --autogenerate -m "descricao da alteração"
 alembic upgrade head
 ```
 
-### Testes
+Consultar o estado atual:
 
-Os testes usam SQLite em memória e não acessam o banco de produção:
+```powershell
+alembic current
+alembic history
+```
+
+A migration inicial chama-se `20261120_1858_initial_database_schema` e cria todas as tabelas da fase de modelagem.
+
+Não edite migrations já aplicadas sem necessidade. Corrija o histórico por meio de uma nova migration.
+
+## Executando os testes
+
+Os testes utilizam SQLite em memória e não executam alterações no PostgreSQL de produção:
 
 ```powershell
 cd backend
+.venv\Scripts\activate
 python -m pytest tests -v
 ```
 
-### Verificar tabelas
+Os testes cobrem:
+
+- criação das tabelas;
+- persistência de tenant e entidades relacionadas;
+- relacionamentos SQLAlchemy;
+- unicidade de email por tenant;
+- integridade dos dados;
+- rejeição de relacionamentos entre tenants;
+- horários de funcionamento;
+- bloqueios;
+- validação dos schemas Pydantic.
+
+## Verificando o banco
+
+Listar as tabelas:
 
 ```powershell
 docker compose exec postgres psql -U barberia -d barberia -c "\dt"
-docker compose exec postgres psql -U barberia -d barberia -c "select tablename from pg_tables where schemaname='public';"
 ```
+
+Listar tabelas do schema público:
+
+```powershell
+docker compose exec postgres psql -U barberia -d barberia -c "SELECT tablename FROM pg_tables WHERE schemaname = 'public';"
+```
+
+Exibir migrations aplicadas:
+
+```powershell
+docker compose exec postgres psql -U barberia -d barberia -c "SELECT * FROM alembic_version;"
+```
+
+Descrever uma tabela:
+
+```powershell
+docker compose exec postgres psql -U barberia -d barberia -c "\d appointments"
+```
+
+Parar os serviços:
+
+```powershell
+docker compose down
+```
+
+Parar os serviços e remover o volume local:
+
+```powershell
+docker compose down -v
+```
+
+## Documentação técnica
+
+Documentação adicional está disponível em [docs/README.md](docs/README.md).
+
+Essa documentação pode ser ampliada com diagramas de entidade e relacionamento, contrato da API, fluxos de autenticação e especificações de automação.
+
+## Próximos passos
+
+Na sequência natural do projeto:
+
+1. criar a aplicação FastAPI;
+2. implementar autenticação JWT;
+3. obter o tenant pelo contexto autenticado;
+4. criar os repositórios e serviços;
+5. implementar os CRUDs;
+6. adicionar autorização por perfil;
+7. implementar a interface do frontend;
+8. integrar WhatsApp;
+9. integrar inteligência artificial;
+10. configurar automações n8n;
+11. preparar Row Level Security no PostgreSQL.
+
+A integração com autenticação, WhatsApp e IA não deve ser confundida com a implementação concluída da fase atual.
+
+## Licença
+
+Consulte o arquivo [LICENSE](LICENSE) para verificar os termos de uso do projeto.
