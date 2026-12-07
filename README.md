@@ -45,15 +45,15 @@ A aplicação segue o conceito SaaS: um único software atende diversos estabele
 | Área | Situação |
 |---|---|
 | Estrutura do repositório | Implementada |
-| Backend FastAPI | Estrutura preparada |
+| Backend FastAPI | Implementado (health, auth, tenants, users) |
 | Frontend web | Estrutura preparada |
-| Configuração do PostgreSQL | Implementada |
+| Configuração do PostgreSQL / Docker Compose | Implementada (PostgreSQL, backend, n8n) |
 | SQLAlchemy 2.0 | Implementado |
 | Alembic | Configurado |
 | Migration inicial | Criada |
 | Schemas Pydantic | Implementados para os modelos principais |
-| Testes de banco | Criados |
-| Autenticação JWT | Ainda não implementada |
+| Testes de banco e API | Criados (22 testes) |
+| Autenticação JWT | Implementada (login, `/auth/me`, rotas protegidas) |
 | CRUD completo | Ainda não implementado |
 | Integração com WhatsApp | Estrutura preparada |
 | Integração com IA | Estrutura preparada |

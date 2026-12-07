@@ -11,3 +11,42 @@ O isolamento multi-tenant está reforçado por `tenant_id` em todas as tabelas o
 - usuários e emails sejam únicos dentro de cada tenant.
 
 As credenciais são fornecidas por `DATABASE_URL`, sem valores sensíveis no código. RLS no PostgreSQL pode ser habilitado em fase posterior associando a sessão à identidade do tenant.
+
+## API e autenticação
+
+- `GET /health`: verifica a API e executa `SELECT 1` no PostgreSQL (200 `ok` ou 503 `degraded`).
+- `GET /api/v1/`: informações da API.
+- `POST /api/v1/auth/login`: recebe `tenant_slug`, `email` e `password`; devolve um JWT (HS256, 30 min por padrão). O e-mail é único por tenant, por isso o login identifica o estabelecimento.
+- `GET /api/v1/auth/me`, `GET /api/v1/tenants`, `GET /api/v1/users`: exigem `Authorization: Bearer <token>`.
+
+### Isolamento multi-tenant
+
+O `tenant_id` **nunca** vem do cliente: é lido do token e conferido no banco a cada requisição (usuário e tenant precisam existir, estar ativos e pertencer um ao outro). Os repositórios não têm métodos sem `tenant_id`. `GET /tenants` devolve só o tenant do usuário autenticado.
+
+### Segurança
+
+- Senhas com Argon2id; nenhuma senha ou hash é retornado pela API.
+- `SECRET_KEY` é obrigatória (mínimo de 32 caracteres); sem ela a aplicação não inicia.
+- Falha de login devolve sempre a mesma resposta (tenant, usuário ou senha incorretos) e executa verificação de hash mesmo quando o usuário não existe.
+- Logs de erro registram só o tipo da exceção, porque mensagens do SQLAlchemy incluem parâmetros das queries (dados pessoais, LGPD).
+- Swagger (`/docs`) é desativado quando `ENVIRONMENT=production`.
+
+### Criando o primeiro estabelecimento
+
+Não há cadastro público. Use o script (a senha vem de `BOOTSTRAP_ADMIN_PASSWORD` ou de um prompt):
+
+    cd backend
+    python -m app.scripts.bootstrap_tenant --name "Barbearia Central" --slug central \
+        --email contato@central.com --admin-name "Dono" --admin-email dono@central.com
+
+### Docker Compose
+
+    cp .env.example .env     # preencha os segredos
+    docker compose up --build
+
+Serviços: PostgreSQL (volume `pgdata`), backend (aplica as migrations ao iniciar), n8n (volume `n8n_data`). PostgreSQL e n8n são publicados apenas em `127.0.0.1`.
+
+### Pendências conhecidas
+
+- Os relacionamentos SQLAlchemy com chaves compostas (`tenant_id`) geram `SAWarning` de sobreposição; funcionam, mas convém declarar `overlaps=` ou `viewonly=True`.
+- Falta limitação de tentativas de login (rate limiting), refresh token e controle de permissões por `role`.
