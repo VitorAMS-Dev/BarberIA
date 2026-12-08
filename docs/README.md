@@ -50,3 +50,11 @@ Serviços: PostgreSQL (volume `pgdata`), backend (aplica as migrations ao inicia
 
 - Os relacionamentos SQLAlchemy com chaves compostas (`tenant_id`) geram `SAWarning` de sobreposição; funcionam, mas convém declarar `overlaps=` ou `viewonly=True`.
 - Falta limitação de tentativas de login (rate limiting), refresh token e controle de permissões por `role`.
+
+## Frontend
+
+React 18 + TypeScript + Vite + Tailwind 4, tema escuro. O login chama `POST /api/v1/auth/login`; o token fica em `sessionStorage` (some ao fechar a aba) e as rotas internas redirecionam para `/login` sem sessão. A página **Configurações** usa dados reais (`/tenants`, `/users`). Dashboard, Agendamentos, Clientes, Profissionais e Serviços mostram dados demonstrativos, sinalizados na tela, até existirem os endpoints de CRUD.
+
+    cd frontend && cp .env.example .env && npm install && npm run dev   # http://localhost:5173
+
+O `CORS_ORIGINS` do backend precisa incluir a origem do frontend.

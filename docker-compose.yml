@@ -38,6 +38,20 @@ services:
     networks:
       - internal
 
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+    container_name: barberia-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    networks:
+      - internal
+
   n8n:
     image: docker.n8n.io/n8nio/n8n:latest
     container_name: barberia-n8n
