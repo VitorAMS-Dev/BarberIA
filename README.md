@@ -526,3 +526,42 @@ A integração com autenticação, WhatsApp e IA não deve ser confundida com a 
 ## Licença
 
 Consulte o arquivo [LICENSE](LICENSE) para verificar os termos de uso do projeto.
+
+## Documentação
+
+Especificações e diagramas do planejamento:
+
+- [Escopo do MVP](docs/mvp.md)
+- [Arquitetura](docs/arquitetura.md)
+- Diagramas:
+  - [Modelo ER](docs/diagramas/er.md)
+  - [Login JWT e refresh planejado](docs/diagramas/sequencia-login-jwt-refresh.md)
+  - [Agendamento pelo painel](docs/diagramas/sequencia-agendamento-painel.md)
+  - [Agendamento por WhatsApp com IA](docs/diagramas/sequencia-whatsapp-ia.md)
+  - [Envio de lembrete](docs/diagramas/sequencia-lembrete.md)
+- API:
+  - [Contratos REST](docs/api/contratos.md)
+  - [Rascunho OpenAPI](docs/api/openapi-rascunho.yaml)
+- [Segurança e permissões](docs/seguranca-permissoes.md)
+- [LGPD — rascunho técnico sujeito a revisão jurídica](docs/lgpd.md)
+- [Fluxos de conversa do WhatsApp](docs/fluxos-whatsapp.md)
+- ADRs:
+  - [0001 — Isolamento multi-tenant por tenant_id](docs/adr/0001-isolamento-multi-tenant-por-tenant-id.md)
+  - [0002 — UUID como identificador](docs/adr/0002-identificadores-uuid.md)
+  - [0003 — Autenticação JWT](docs/adr/0003-autenticacao-jwt.md)
+  - [0004 — FastAPI e SQLAlchemy 2.0](docs/adr/0004-fastapi-sqlalchemy-2.md)
+  - [0005 — n8n como orquestrador](docs/adr/0005-n8n-como-orquestrador.md)
+  - [0006 — IA acessa o sistema somente via API](docs/adr/0006-ia-acessa-sistema-somente-via-api.md)
+  - [0007 — Instantes em UTC](docs/adr/0007-instantes-em-utc.md)
+- [Pendências e decisões em aberto](docs/PENDENCIAS.md)
+- [Documentação técnica existente](docs/README.md)
+
+Os contratos e diagramas descrevem funcionalidades planejadas quando indicado; não significam que essas rotas ou integrações estejam implementadas.
+
+## Status das fases
+
+| Fase | Status |
+|---|---|
+| Fundação técnica | Parcialmente implementada: modelos, migration inicial, autenticação/rotas básicas e estrutura de frontend/Compose existem. A presença de testes não representa resultado de execução nesta tarefa. |
+| Fase 1 — Planejamento e arquitetura | Documentação e especificações elaboradas; pendências e decisões de produto/jurídicas continuam abertas em [docs/PENDENCIAS.md](docs/PENDENCIAS.md). A fase aguarda revisão e decisão do responsável, portanto não é declarada concluída. |
+| Implementação do MVP | Não concluída. CRUD de domínio, RBAC efetivo, agenda, dashboard real, WhatsApp e IA ainda não estão implementados. |
