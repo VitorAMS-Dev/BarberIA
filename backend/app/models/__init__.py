@@ -5,7 +5,7 @@ from app.models.customer import Customer
 from app.models.professional import Professional
 from app.models.service import Service
 from app.models.tenant import Tenant
-from app.models.user import User
+from app.models.user import User, UserRole
 
 __all__ = [
     "Appointment",
@@ -17,4 +17,5 @@ __all__ = [
     "Service",
     "Tenant",
     "User",
+    "UserRole",
 ]

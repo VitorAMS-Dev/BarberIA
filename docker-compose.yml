@@ -53,7 +53,7 @@ services:
       - internal
 
   n8n:
-    image: docker.n8n.io/n8nio/n8n:latest
+    image: docker.n8n.io/n8nio/n8n:2.50.20
     container_name: barberia-n8n
     restart: unless-stopped
     environment:

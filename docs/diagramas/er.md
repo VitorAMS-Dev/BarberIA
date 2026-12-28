@@ -1,6 +1,6 @@
 # Diagrama entidade-relacionamento
 
-Baseado nos oito modelos e na migration inicial em `backend/app/models/` e `backend/migrations/versions/20261120_1858_initial_database_schema.py`. O diagrama representa as tabelas e chaves; não acrescenta entidades ainda inexistentes, como conversas, refresh tokens ou consentimentos.
+Baseado nos oito modelos e nas migrations em `backend/app/models/` e `backend/migrations/versions/`. O diagrama representa as tabelas e chaves; não acrescenta entidades ainda inexistentes, como conversas, refresh tokens ou consentimentos.
 
 ```mermaid
 erDiagram
@@ -21,7 +21,7 @@ erDiagram
         string name
         string email
         string password_hash
-        string role
+        enum role "owner | manager | professional | reception"
         boolean is_active
         datetime created_at
         datetime updated_at
@@ -35,6 +35,8 @@ erDiagram
         string email
         date birth_date
         text notes
+        boolean is_active
+        datetime anonymized_at
         datetime created_at
         datetime updated_at
     }
@@ -118,6 +120,7 @@ erDiagram
 - Todos os identificadores primários são UUIDs gerados no backend.
 - `tenant_id` referencia `tenants.id` nas tabelas operacionais.
 - Email de usuário é único por tenant; slug de tenant é globalmente único.
+- Telefone de cliente é armazenado em E.164 e é único por tenant.
 - Clientes também têm constraint única por `(tenant_id, email)`; como `email` é anulável, múltiplos valores nulos são permitidos pelo PostgreSQL.
 - Appointment usa FKs compostas `(customer_id, tenant_id)`, `(professional_id, tenant_id)` e `(service_id, tenant_id)`.
 - BusinessHour e BlockedTime têm FK composta `(professional_id, tenant_id)` para Professional. `professional_id` é anulável somente em BusinessHour, permitindo horário geral do estabelecimento.

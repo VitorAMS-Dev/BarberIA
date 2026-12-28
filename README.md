@@ -52,7 +52,7 @@ A aplicação segue o conceito SaaS: um único software atende diversos estabele
 | Alembic | Configurado |
 | Migration inicial | Criada |
 | Schemas Pydantic | Implementados para os modelos principais |
-| Testes de banco e API | Criados (22 testes) |
+| Testes de banco e API | Configurados para PostgreSQL real; CI executa migration, testes e lint |
 | Autenticação JWT | Implementada (login, `/auth/me`, rotas protegidas) |
 | CRUD completo | Ainda não implementado |
 | Integração com WhatsApp | Estrutura preparada |
@@ -156,7 +156,7 @@ PostgreSQL
 - Estrutura preparada para uma aplicação web
 - Diretórios separados para componentes, páginas, contextos, hooks, layouts, serviços e tipos
 
-Ainda não há um manifesto npm configurado no diretório `frontend`, portanto o frontend não possui uma etapa de instalação ou execução definida nesta fase.
+O frontend possui manifesto npm e build de produção via `npm run build`.
 
 ### Infraestrutura
 
@@ -397,7 +397,7 @@ Essas credenciais são adequadas ao ambiente local. Em produção, devem ser sub
 
 ## Executando o backend
 
-Na fase atual não existe uma aplicação FastAPI iniciável, pois os endpoints ainda não foram implementados. Depois da criação da aplicação, o comando esperado será:
+Com o PostgreSQL iniciado e as variáveis de ambiente configuradas:
 
 ```powershell
 cd backend
@@ -441,13 +441,20 @@ Não edite migrations já aplicadas sem necessidade. Corrija o histórico por me
 
 ## Executando os testes
 
-Os testes utilizam SQLite em memória e não executam alterações no PostgreSQL de produção:
+Os testes exigem PostgreSQL (SQLite não é usado para testes de constraints ou tipos do PostgreSQL). No diretório `backend`, instale as dependências de desenvolvimento:
 
 ```powershell
-cd backend
-.venv\Scripts\activate
+python -m pip install -r requirements-dev.txt
+$env:DATABASE_URL = "postgresql+psycopg://barberia:barberia@localhost:5432/barberia"
+$env:SECRET_KEY = "test-secret-key-with-at-least-32-chars!!"
+alembic upgrade head
 python -m pytest tests -v
+ruff check app migrations tests
 ```
+
+Cada teste usa um schema PostgreSQL isolado. O CI também constrói o frontend e aplica `alembic upgrade head`.
+
+O passo 0 da Fase 2 e as migrations previstas estão registrados em [docs/PENDENCIAS.md](docs/PENDENCIAS.md).
 
 Os testes cobrem:
 
@@ -507,19 +514,16 @@ Essa documentação pode ser ampliada com diagramas de entidade e relacionamento
 
 ## Próximos passos
 
-Na sequência natural do projeto:
+Fase 2 começa com o passo 0: testes e migrations em PostgreSQL, CI (backend, Ruff e build do frontend), resolução dos `SAWarning`, requirements de desenvolvimento separados e imagem n8n com versão fixa. Depois:
 
-1. criar a aplicação FastAPI;
-2. implementar autenticação JWT;
-3. obter o tenant pelo contexto autenticado;
-4. criar os repositórios e serviços;
-5. implementar os CRUDs;
-6. adicionar autorização por perfil;
-7. implementar a interface do frontend;
-8. integrar WhatsApp;
-9. integrar inteligência artificial;
-10. configurar automações n8n;
-11. preparar Row Level Security no PostgreSQL.
+1. criar os repositórios e serviços;
+2. implementar os CRUDs;
+3. adicionar autorização por perfil;
+4. implementar a interface do frontend;
+5. integrar WhatsApp;
+6. integrar inteligência artificial;
+7. configurar automações n8n;
+8. preparar Row Level Security no PostgreSQL.
 
 A integração com autenticação, WhatsApp e IA não deve ser confundida com a implementação concluída da fase atual.
 

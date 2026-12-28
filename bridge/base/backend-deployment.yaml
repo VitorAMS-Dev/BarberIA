@@ -1,0 +1,44 @@
+#! backend-deployment.yaml
+# Generated code, do not edit
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: backend
+    namespace: barberia
+    labels:
+        com.docker.compose.project: barberia
+        com.docker.compose.service: backend
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            com.docker.compose.project: barberia
+            com.docker.compose.service: backend
+    strategy:
+        type: Recreate
+    template:
+        metadata:
+            labels:
+                com.docker.compose.project: barberia
+                com.docker.compose.service: backend
+                com.docker.compose.network.internal: "true"
+        spec:
+            restartPolicy: unless-stopped
+            containers:
+                - name: barberia-backend
+                  image: barberia-backend
+                  imagePullPolicy: IfNotPresent
+                  env:
+                    - name: ACCESS_TOKEN_EXPIRE_MINUTES
+                      value: "30"
+                    - name: CORS_ORIGINS
+                      value: "http://localhost:5173"
+                    - name: DATABASE_URL
+                      value: "postgresql+psycopg://barberia:troque-esta-senha@postgres:5432/barberia"
+                    - name: ENVIRONMENT
+                      value: "development"
+                    - name: SECRET_KEY
+                      value: "troque-por-um-segredo-aleatorio-com-pelo-menos-32-caracteres"
+                  ports:
+                    - name: backend-8000
+                      containerPort: 8000

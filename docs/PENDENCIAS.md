@@ -14,7 +14,7 @@ Este arquivo registra divergências e lacunas observadas durante a inspeção. N
 - Existem modelos e schemas de criação para clientes, profissionais, serviços e agendamentos, mas não há rotas CRUD desses recursos.
 - Não há schemas Pydantic correspondentes a `BusinessHour` e `BlockedTime`, apesar dos modelos e tabelas estarem na migration.
 - `CustomerCreate`, `ProfessionalCreate`, `ServiceCreate`, `AppointmentCreate` e `UserCreate` incluem `tenant_id` no schema atual. O desenho seguro exige obter o tenant do contexto autenticado e não confiar no corpo. Definir se esses schemas serão alterados antes de implementar endpoints.
-- `User.role` é texto sem enum/constraint; não há dependências de autorização por papel nas rotas. Confirmar papéis, escopos e política para criação de usuário antes de implementar RBAC.
+- `User.role` usa o enum decidido (`owner`, `manager`, `professional`, `reception`) e é obrigatório; ainda não há dependências de autorização por papel nas rotas.
 - Login emite apenas access JWT; refresh, rotação/revogação, logout de servidor e recuperação de senha não existem. Definir ciclo de sessão e requisitos de segurança.
 - A autenticação usa `sub` e `tid`, mas não há configuração explícita observada de `issuer`/`audience`, nem armazenamento de sessão/revogação.
 - A API atual usa respostas de erro `detail`; códigos estáveis e `request_id` propostos nos contratos exigem decisão de compatibilidade.
@@ -37,8 +37,23 @@ Este arquivo registra divergências e lacunas observadas durante a inspeção. N
 - Confirmar se credenciais WhatsApp/OpenAI por tenant serão armazenadas no sistema ou em serviço externo de segredos e como será feita criptografia/rotação. O Compose só configura a chave do n8n; não há cofre de segredos da aplicação.
 - Definir proteção complementar do PostgreSQL (RLS ou controles equivalentes), migrações futuras e usuários/permissões de banco de produção.
 
+## Fase 2 — passo 0
+
+Antes das funcionalidades de domínio, preparar e validar a base de execução:
+
+1. Rodar os testes do backend em PostgreSQL real (container local e serviço PostgreSQL no CI), executar `alembic upgrade head` e não usar SQLite em testes que dependem de tipos ou constraints do PostgreSQL.
+2. Criar CI no GitHub Actions com migration e testes do backend, lint Ruff e build do frontend.
+3. Corrigir avisos `SAWarning` nas relações com FKs compostas antes de iniciar as mudanças funcionais.
+4. Separar dependências de desenvolvimento em `backend/requirements-dev.txt` e fixar a versão da imagem n8n.
+
+## Migration da Fase 2
+
+- `User.role` é obrigatório, sem valor padrão, e limitado ao enum definido.
+- `Customer` recebe `is_active` e `anonymized_at`; telefone em E.164 e único por tenant.
+- A migration interrompe a atualização se encontrar telefones fora de E.164 ou papéis fora do enum; os dados existentes devem ser corrigidos explicitamente, sem inferência de código de país.
+
 ## Estado desta inspeção
 
-- Os documentos de planejamento solicitados foram redigidos com status explícito de “já existente”, “planejado” e “não implementado”, conforme o código inspecionado.
-- Não foram executados testes, validação OpenAPI, análise de segurança, revisão jurídica, benchmark, implantação ou verificação de restauração.
+- Os testes do backend foram configurados para PostgreSQL real e a CI inclui a migration até `head`; a execução local depende de Docker/serviço PostgreSQL disponível.
+- Não foram executados testes locais, validação OpenAPI, análise de segurança, revisão jurídica, benchmark, implantação ou verificação de restauração.
 - A conclusão documental da Fase 1 depende da análise e decisão do responsável do produto sobre as pendências acima; mudanças de código correspondentes pertencem a fases de implementação posteriores.

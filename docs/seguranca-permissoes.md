@@ -37,7 +37,7 @@ O significado final de “clientes ligados a atendimentos próprios”, alteraç
 - Tentativa de login verifica hash descartável quando o usuário não existe e responde genericamente a credenciais inválidas.
 - Usuário e tenant são recarregados e precisam continuar ativos em cada requisição protegida.
 - Não há refresh token, logout/revogação no servidor, recuperação de senha ou rate limiting implementados.
-- `User.role` é texto livre; não há dependência de autorização por papel nas rotas observadas.
+- `User.role` é um enum obrigatório (`owner`, `manager`, `professional`, `reception`); ainda não há dependência de autorização por papel nas rotas observadas.
 
 ### Política proposta
 

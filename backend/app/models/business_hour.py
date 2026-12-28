@@ -27,4 +27,7 @@ class BusinessHour(UUIDMixin, Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     tenant: Mapped["Tenant"] = relationship(back_populates="business_hours")
-    professional: Mapped["Professional | None"] = relationship(back_populates="business_hours")
+    professional: Mapped["Professional | None"] = relationship(
+        back_populates="business_hours",
+        foreign_keys=[professional_id],
+    )

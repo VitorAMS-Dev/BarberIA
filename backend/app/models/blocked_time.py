@@ -25,4 +25,7 @@ class BlockedTime(UUIDMixin, TimestampMixin, Base):
     reason: Mapped[str | None] = mapped_column(Text)
 
     tenant: Mapped["Tenant"] = relationship(back_populates="blocked_times")
-    professional: Mapped["Professional"] = relationship(back_populates="blocked_times")
+    professional: Mapped["Professional"] = relationship(
+        back_populates="blocked_times",
+        foreign_keys=[professional_id],
+    )

@@ -18,6 +18,15 @@ class Professional(UUIDMixin, TimestampMixin, Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     tenant: Mapped["Tenant"] = relationship(back_populates="professionals")
-    appointments: Mapped[list["Appointment"]] = relationship(back_populates="professional")
-    business_hours: Mapped[list["BusinessHour"]] = relationship(back_populates="professional")
-    blocked_times: Mapped[list["BlockedTime"]] = relationship(back_populates="professional")
+    appointments: Mapped[list["Appointment"]] = relationship(
+        back_populates="professional",
+        foreign_keys="Appointment.professional_id",
+    )
+    business_hours: Mapped[list["BusinessHour"]] = relationship(
+        back_populates="professional",
+        foreign_keys="BusinessHour.professional_id",
+    )
+    blocked_times: Mapped[list["BlockedTime"]] = relationship(
+        back_populates="professional",
+        foreign_keys="BlockedTime.professional_id",
+    )

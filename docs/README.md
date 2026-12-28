@@ -30,6 +30,8 @@ O `tenant_id` **nunca** vem do cliente: é lido do token e conferido no banco a 
 - Falha de login devolve sempre a mesma resposta (tenant, usuário ou senha incorretos) e executa verificação de hash mesmo quando o usuário não existe.
 - Logs de erro registram só o tipo da exceção, porque mensagens do SQLAlchemy incluem parâmetros das queries (dados pessoais, LGPD).
 - Swagger (`/docs`) é desativado quando `ENVIRONMENT=production`.
+- `User.role` é um enum obrigatório: `owner`, `manager`, `professional` ou `reception`.
+- Telefones de clientes são gravados em E.164 e são únicos por tenant; o modelo inclui `is_active` e `anonymized_at`.
 
 ### Criando o primeiro estabelecimento
 
@@ -48,8 +50,13 @@ Serviços: PostgreSQL (volume `pgdata`), backend (aplica as migrations ao inicia
 
 ### Pendências conhecidas
 
-- Os relacionamentos SQLAlchemy com chaves compostas (`tenant_id`) geram `SAWarning` de sobreposição; funcionam, mas convém declarar `overlaps=` ou `viewonly=True`.
 - Falta limitação de tentativas de login (rate limiting), refresh token e controle de permissões por `role`.
+
+### Testes e CI
+
+Os testes do backend usam PostgreSQL real, não SQLite. Cada teste cria um schema isolado no banco configurado por `DATABASE_URL`; warnings de relacionamento do SQLAlchemy falham a suíte. O workflow em `.github/workflows/ci.yml` aplica `alembic upgrade head`, roda testes e Ruff, e constrói o frontend.
+
+Para dependências de desenvolvimento, use `pip install -r requirements-dev.txt`; `requirements.txt` contém apenas dependências do runtime.
 
 ## Frontend
 

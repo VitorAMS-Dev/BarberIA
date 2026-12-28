@@ -5,7 +5,7 @@ from app.core.security import create_access_token, hash_password, verify_passwor
 from app.database.session import get_db
 from app.main import app
 from app.models.tenant import Tenant
-from app.models.user import User
+from app.models.user import User, UserRole
 
 PASSWORD = "senha-segura-123"
 
@@ -20,6 +20,7 @@ def seed_tenant(client, slug: str, admin_email: str = "admin@example.com", *, te
             name=f"Admin {slug}",
             email=admin_email,
             password_hash=hash_password(PASSWORD),
+            role=UserRole.owner,
             is_active=user_active,
         )
         db.add(user)

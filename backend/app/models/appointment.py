@@ -51,6 +51,15 @@ class Appointment(UUIDMixin, TimestampMixin, Base):
     notes: Mapped[str | None] = mapped_column(Text)
 
     tenant: Mapped["Tenant"] = relationship(back_populates="appointments")
-    customer: Mapped["Customer"] = relationship(back_populates="appointments")
-    professional: Mapped["Professional"] = relationship(back_populates="appointments")
-    service: Mapped["Service"] = relationship(back_populates="appointments")
+    customer: Mapped["Customer"] = relationship(
+        back_populates="appointments",
+        foreign_keys=lambda: [Appointment.customer_id],
+    )
+    professional: Mapped["Professional"] = relationship(
+        back_populates="appointments",
+        foreign_keys=lambda: [Appointment.professional_id],
+    )
+    service: Mapped["Service"] = relationship(
+        back_populates="appointments",
+        foreign_keys=lambda: [Appointment.service_id],
+    )

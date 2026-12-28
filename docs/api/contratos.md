@@ -7,7 +7,7 @@
 - **Base versionada:** `/api/v1`. As rotas de health continuam fora do prefixo da API.
 - **Autenticação:** `Authorization: Bearer <access_token>` nas rotas administrativas. Atualmente o token contém UUID do usuário (`sub`) e do tenant (`tid`).
 - **Tenant:** resolvido no backend a partir do token validado. Não aceitar `tenant_id` do corpo como escopo efetivo. Antes de criar endpoints com os schemas atuais, que incluem `tenant_id` em alguns corpos, é necessário decidir e alinhar esse contrato.
-- **Papéis:** os valores planejados são `owner`, `manager`, `professional` e `reception`. O campo atual `User.role` é string livre, padrão `owner`; nenhuma rota aplica autorização por papel hoje.
+- **Papéis:** `User.role` é obrigatório e aceita `owner`, `manager`, `professional` ou `reception`. Nenhuma rota aplica autorização por papel hoje.
 - **Paginação planejada:** `?limit=20&offset=0`, com `limit` entre 1 e 100 e resposta `{ "items": [...], "total": 0, "limit": 20, "offset": 0 }`. Os `GET /users` e `/tenants` atuais retornam arrays sem paginação; não assumem esse formato retroativamente.
 - **Datas:** timestamps em ISO 8601 com offset; novas operações devem normalizar e persistir instantes em UTC, por exemplo `2026-12-19T14:30:00Z`. O banco usa `DateTime(timezone=True)` para `start_at`/`end_at`, mas o schema atual não exige UTC nem rejeita datetimes sem fuso.
 - **Preço:** decimal com duas casas, nunca ponto flutuante.
@@ -30,7 +30,7 @@
 | **já existente** | `GET /api/v1/auth/me` | Retorna usuário autenticado sem hash da senha. | Usuário autenticado; sem distinção efetiva de papel | Nenhum | `200 UserResponse` | `401`, `500` |
 | **planejado** | `POST /api/v1/auth/refresh` | Rotaciona refresh token e emite novo access token. Não existe hoje. | Sessão válida | Cookie HttpOnly ou corpo, a definir junto à estratégia de armazenamento | `200` novo par de tokens | `401`, `429` |
 | **já existente** | `GET /api/v1/users` | Lista usuários do tenant autenticado. Não é paginado atualmente. | Qualquer usuário autenticado hoje; futuro: dono/gerente | Nenhum | `200 UserResponse[]` | `401`, `500` |
-| **planejado** | `POST /api/v1/users` | Convida/cria usuário no tenant autenticado. | Dono/gerente, com limites de papel | `{"name":"...","email":"...","role":"reception","password":"..."}` ou fluxo de convite a decidir; sem `tenant_id` no corpo | `201 UserResponse` | `401`, `403`, `409`, `422` |
+| **planejado** | `POST /api/v1/users` | Convida/cria usuário no tenant autenticado. | Dono/gerente, com limites de papel | `{"name":"...","email":"...","role":"reception","password":"..."}` (papel obrigatório) ou fluxo de convite a decidir; sem `tenant_id` no corpo | `201 UserResponse` | `401`, `403`, `409`, `422` |
 | **planejado** | `PATCH /api/v1/users/{user_id}` | Altera papel/estado de usuário do mesmo tenant. | Dono/gerente | Campos permitidos parcialmente atualizáveis | `200 UserResponse` | `401`, `403`, `404`, `409`, `422` |
 
 O fluxo de cadastro do primeiro tenant hoje é feito pelo script de bootstrap, não por uma rota pública.
@@ -47,7 +47,7 @@ O fluxo de cadastro do primeiro tenant hoje é feito pelo script de bootstrap, n
 | Estado | Método e rota | Descrição | Papel permitido | Corpo | Sucesso | Erros |
 |---|---|---|---|---|---|---|
 | **planejado** | `GET /api/v1/customers` | Lista/pesquisa clientes do tenant. | Dono, gerente, recepção; profissional conforme necessidade | Filtros opcionais e paginação | `200 Page<CustomerResponse>` | `401`, `403`, `422` |
-| **planejado** | `POST /api/v1/customers` | Cadastra cliente. | Dono, gerente, recepção | Nome, telefone, email/data de nascimento/observações opcionais; sem `tenant_id` | `201 CustomerResponse` | `401`, `403`, `409`, `422` |
+| **planejado** | `POST /api/v1/customers` | Cadastra cliente. | Dono, gerente, recepção | Nome, telefone internacional normalizado para E.164, email/data de nascimento/observações opcionais; sem `tenant_id` | `201 CustomerResponse` | `401`, `403`, `409`, `422` |
 | **planejado** | `GET /api/v1/customers/{customer_id}` | Consulta cliente do tenant. | Dono, gerente, recepção; profissional conforme necessidade | Nenhum | `200 CustomerResponse` | `401`, `403`, `404` |
 | **planejado** | `PATCH /api/v1/customers/{customer_id}` | Corrige dados do cliente. | Dono, gerente, recepção | Campos alteráveis; mudança de contato deve preservar trilha/consentimento conforme política | `200 CustomerResponse` | `401`, `403`, `404`, `409`, `422` |
 | **planejado** | `DELETE /api/v1/customers/{customer_id}` | Solicita desativação/exclusão lógica, sujeita à retenção LGPD e referências de agenda. | Dono/gerente | Nenhum | `204` ou resultado de solicitação, a definir | `401`, `403`, `404`, `409` |
